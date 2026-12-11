@@ -1,0 +1,45 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body { height: 100%; overscroll-behavior: none; }
+body { -webkit-tap-highlight-color: transparent; }
+.font-hud { letter-spacing: 0 !important; }
+
+.hud-panel {
+  background: linear-gradient(180deg, rgba(14,19,27,.92), rgba(7,9,13,.92));
+  border: 1px solid #1c2533;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.04);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* ---- map markers ---- */
+.rider-marker { position: relative; width: 40px; height: 40px; cursor: pointer; }
+.rider-marker .mk-arrow { width: 40px; height: 40px; transition: transform .6s ease; filter: drop-shadow(0 0 6px var(--c)); }
+.rider-marker .mk-label {
+  position: absolute; left: 50%; top: 40px; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 4px; white-space: nowrap;
+  background: rgba(7,9,13,.88); border: 1px solid var(--c); border-radius: 999px;
+  padding: 2px 8px 2px 2px; font: 700 12px/1.2 Nunito, system-ui, sans-serif; color: #fff;
+}
+.rider-marker .mk-label i { font-style: normal; color: var(--c); }
+.rider-marker .mk-av { width: 18px; height: 18px; border-radius: 999px; display: grid; place-items: center; font-size: 11px; object-fit: cover; }
+.rider-marker.me .mk-label { background: var(--c); color: #07090d; }
+.rider-marker.me .mk-label i { color: #07090d; }
+.rider-marker.sel .mk-arrow { transform-origin: center; filter: drop-shadow(0 0 12px var(--c)); }
+.rider-marker.sel { z-index: 5; }
+.rider-marker.st-stale, .rider-marker.st-offline, .rider-marker.st-paused, .rider-marker.st-stopped { opacity: .45; filter: grayscale(.7); }
+.rider-marker.off .mk-label { border-style: dashed; }
+
+.flag-marker {
+  font: 800 12px/1 Nunito, system-ui, sans-serif; color: #07090d;
+  background: var(--c); padding: 5px 9px; border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,.4);
+}
+
+.maplibregl-ctrl-group { background: #0e131b !important; border: 1px solid #1c2533; }
+.maplibregl-ctrl-group button + button { border-top-color: #1c2533 !important; }
+.maplibregl-ctrl-icon { filter: invert(1); }
+.maplibregl-ctrl-attrib { background: rgba(7,9,13,.7) !important; color: #ffffff80; }
+.maplibregl-ctrl-attrib a { color: #ffffffa0 !important; }
