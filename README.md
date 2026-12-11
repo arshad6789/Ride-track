@@ -2,7 +2,7 @@
 
 A live companion app for group motorcycle trips. Everyone joins a trip with a 6-character code and sees the whole group moving on one map. Tap the friend who knows the way and the app gives you **Google-Maps-style turn-by-turn navigation to them while they move**.
 
-**Live app:** https://ridetrack-ebon.vercel.app
+**Live app:** https://ridetrack-ebon.vercel.app · **Try the demo (no sign-up, simulated riders):** https://ridetrack-ebon.vercel.app/demo
 
 | Follow a friend (live turn-by-turn) | Group view |
 |---|---|
