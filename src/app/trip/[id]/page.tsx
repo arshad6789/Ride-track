@@ -9,7 +9,7 @@ import { useGeoTracker } from "@/hooks/useGeoTracker";
 import { useFollowNav } from "@/hooks/useFollowNav";
 import { computeStandings, groupSpeed } from "@/lib/race";
 import { roadRoute } from "@/lib/routing";
-import { bearing, haversine, prepareRoute, sliceRoute, type PreparedRoute } from "@/lib/geo";
+import { bearing, haversine, pointAlong, prepareRoute, sliceRoute, type PreparedRoute } from "@/lib/geo";
 import { fmtNavDist, instruction } from "@/lib/nav";
 import { mpsToKmh } from "@/lib/speed";
 import { fmtAgo, fmtDuration, fmtKm } from "@/lib/format";
@@ -188,24 +188,41 @@ function TripScreen() {
       );
   }, [offRouteKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Where to draw each rider: locked onto their road when they're on it, and moved forward
+  // between updates (speed × seconds since their last fix, max 6 s) so bubbles glide instead of jumping.
   const mapRiders: MapRider[] = useMemo(
     () =>
       views
         .filter((v) => v.loc)
-        .map((v) => ({
+        .map((v) => {
+          const loc = v.loc!;
+          const r = routes[v.userId] ?? route;
+          const ageS = v.isMe ? 0 : Math.min(6, Math.max(0, (now - Date.parse(loc.recorded_at)) / 1000));
+          const mps = v.status === "online" && loc.speed_mps !== null && loc.speed_mps * 3.6 >= 4 ? loc.speed_mps : 0;
+          let pos = { lat: loc.lat, lng: loc.lng, heading: loc.heading };
+          if (r && v.progressM !== null && v.offsetM !== null && v.offsetM <= 30) {
+            const p = pointAlong(r, v.progressM + mps * ageS);
+            pos = { lat: p.lat, lng: p.lng, heading: mps > 0 ? p.heading : loc.heading };
+          } else if (mps > 0 && loc.heading !== null && ageS > 0) {
+            const d = (mps * ageS) / 6371008.8, h = (loc.heading * Math.PI) / 180, la = (loc.lat * Math.PI) / 180;
+            pos = { ...pos, lat: loc.lat + ((d * Math.cos(h)) * 180) / Math.PI, lng: loc.lng + ((d * Math.sin(h)) / Math.cos(la)) * (180 / Math.PI) };
+          }
+          return { v, pos };
+        })
+        .map(({ v, pos }) => ({
           id: v.userId,
           name: v.name,
           color: v.color,
-          lng: v.loc!.lng,
-          lat: v.loc!.lat,
-          heading: v.loc!.heading,
+          lng: pos.lng,
+          lat: pos.lat,
+          heading: pos.heading,
           speedKmh: v.speedKmh,
           status: v.status,
           isMe: v.isMe,
           offRoute: v.offRoute,
           avatar: v.avatar,
         })),
-    [views],
+    [views, routes, route, now],
   );
 
   // Planned route: only the part still ahead of me.

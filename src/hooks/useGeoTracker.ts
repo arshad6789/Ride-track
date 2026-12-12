@@ -22,9 +22,9 @@ interface Options {
   upload: boolean;
 }
 
-const SEND_MIN_INTERVAL_MS = 4000; // while moving
-const SEND_MIN_MOVE_M = 25; // or after this much movement
-const HEARTBEAT_MS = 20000; // while stationary
+const SEND_MIN_INTERVAL_MS = 2000; // while moving
+const SEND_MIN_MOVE_M = 15; // or after this much movement
+const HEARTBEAT_MS = 10000; // while stationary
 const GPS_LOST_MS = 20000;
 const BATCH = 200;
 
@@ -153,7 +153,7 @@ export function useGeoTracker({ tripId, userId, watch, upload }: Options) {
       });
       if (!p) return;
       lastFixAt.current = Date.now();
-      setGps(p.confidence === "none" ? "weak" : p.confidence === "low" ? "weak" : "ok");
+      setGps(p.accuracy > 50 ? "weak" : "ok"); // only warn when it is genuinely poor
       setFix(p);
 
       if (pos.timestamp - lastSampleAt.current >= 5000) {

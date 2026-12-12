@@ -97,6 +97,18 @@ export function sliceRoute(route: PreparedRoute, fromM: number): [number, number
   return [start, ...coords.slice(i + 1)];
 }
 
+/** Point (and road direction) at `alongM` metres along a route. */
+export function pointAlong(route: PreparedRoute, alongM: number): { lat: number; lng: number; heading: number } {
+  const { coords, cum, total } = route;
+  const a = Math.max(0, Math.min(total, alongM));
+  let i = 0;
+  while (i < cum.length - 2 && cum[i + 1] < a) i++;
+  const seg = cum[i + 1] - cum[i] || 1;
+  const t = (a - cum[i]) / seg;
+  const [x1, y1] = coords[i], [x2, y2] = coords[i + 1];
+  return { lng: x1 + (x2 - x1) * t, lat: y1 + (y2 - y1) * t, heading: bearing({ lng: x1, lat: y1 }, { lng: x2, lat: y2 }) };
+}
+
 /** Reduce a polyline to at most `max` points (uniform stride, endpoints kept). */
 export function downsample<T>(arr: T[], max: number): T[] {
   if (arr.length <= max) return arr;
