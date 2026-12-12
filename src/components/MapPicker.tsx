@@ -99,7 +99,7 @@ export default function MapPicker({
       {/* fixed centre pin */}
       <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-full">
         <svg width="40" height="52" viewBox="0 0 40 52" aria-hidden="true">
-          <path d="M20 51 C20 51 3 30 3 19 A17 17 0 0 1 37 19 C37 30 20 51 20 51 Z" fill="#39ff88" stroke="#07090d" strokeWidth="2" />
+          <path d="M20 51 C20 51 3 30 3 19 A17 17 0 0 1 37 19 C37 30 20 51 20 51 Z" fill="#1a73e8" stroke="#07090d" strokeWidth="2" />
           <circle cx="20" cy="19" r="6" fill="#07090d" />
         </svg>
       </div>

@@ -31,6 +31,11 @@ export interface Member {
   sharing_status: "sharing" | "paused" | "stopped";
   joined_at: string;
   last_seen_at: string | null;
+  start_lat?: number | null;
+  start_lng?: number | null;
+  route_coords?: [number, number][] | null; // this rider's own road to the destination
+  route_distance_m?: number | null;
+  route_duration_s?: number | null;
 }
 
 export interface LocationRow {

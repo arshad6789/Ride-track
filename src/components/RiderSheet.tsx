@@ -76,7 +76,7 @@ export default function RiderSheet({
               <StatusPill status={rider.status} />
               {rider.rank && <span className="text-[11px] text-white/60">#{rider.rank} in group</span>}
               {rider.offRoute && <span className="text-[11px] font-semibold text-volt">Other road</span>}
-              {isGuide && <span className="text-[11px] font-semibold text-[#f5ff3d]">🧭 Guide</span>}
+              {isGuide && <span className="text-[11px] font-semibold text-[#1a73e8]">🧭 Guide</span>}
             </div>
           </div>
           <div className="text-right">
@@ -115,13 +115,13 @@ export default function RiderSheet({
         </p>
 
         {isCreator && (
-          <button onClick={onToggleGuide} className="w-full mt-3 h-10 rounded-2xl bg-white/5 border border-[#f5ff3d]/40 text-[#f5ff3d] font-semibold text-[14px]">
+          <button onClick={onToggleGuide} className="w-full mt-3 h-10 rounded-2xl bg-white/5 border border-[#1a73e8]/40 text-[#1a73e8] font-semibold text-[14px]">
             {isGuide ? "Remove as guide" : "🧭 Make guide (knows the route)"}
           </button>
         )}
         <div className="flex gap-2 mt-2">
           {!rider.isMe && (
-            <button onClick={onFollow} className={`flex-1 h-11 rounded-2xl text-[15px] font-semibold ${following ? "bg-white/5 border border-line" : "bg-[#f5ff3d] text-bg font-bold"}`}>
+            <button onClick={onFollow} className={`flex-1 h-11 rounded-2xl text-[15px] font-semibold ${following ? "bg-white/5 border border-line" : "bg-[#1a73e8] text-bg font-bold"}`}>
               {following ? "Stop following" : `Follow ${rider.name.slice(0, 14)}`}
             </button>
           )}

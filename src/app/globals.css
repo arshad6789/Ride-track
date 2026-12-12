@@ -2,44 +2,64 @@
 @tailwind components;
 @tailwind utilities;
 
-html, body { height: 100%; overscroll-behavior: none; }
+/* Google-Maps-style light theme. In tailwind.config, "white" is the ink colour (#202124),
+   so text-white / bg-white/10 utilities read as dark text and light-grey fills on white. */
+html, body { height: 100%; overscroll-behavior: none; background: #fff; }
 body { -webkit-tap-highlight-color: transparent; }
 .font-hud { letter-spacing: 0 !important; }
 
 .hud-panel {
-  background: linear-gradient(180deg, rgba(14,19,27,.92), rgba(7,9,13,.92));
-  border: 1px solid #1c2533;
-  border-radius: 20px;
-  box-shadow: 0 10px 30px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.04);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: #fff;
+  border: 1px solid transparent;
+  border-radius: 24px;
+  box-shadow: 0 1px 3px rgba(60, 64, 67, .3), 0 4px 8px 3px rgba(60, 64, 67, .15);
 }
 
-/* ---- map markers ---- */
-.rider-marker { position: relative; width: 40px; height: 40px; cursor: pointer; }
-.rider-marker .mk-arrow { width: 40px; height: 40px; transition: transform .6s ease; filter: drop-shadow(0 0 6px var(--c)); }
-.rider-marker .mk-label {
-  position: absolute; left: 50%; top: 40px; transform: translateX(-50%);
-  display: flex; align-items: center; gap: 4px; white-space: nowrap;
-  background: rgba(7,9,13,.88); border: 1px solid var(--c); border-radius: 999px;
-  padding: 2px 8px 2px 2px; font: 700 12px/1.2 Nunito, system-ui, sans-serif; color: #fff;
+/* ---- me: blue location dot with a direction beam while moving ---- */
+.gm-me { position: relative; width: 22px; height: 22px; }
+.gm-me .dot {
+  position: absolute; inset: 0; border-radius: 50%; background: #1a73e8;
+  border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .35);
 }
-.rider-marker .mk-label i { font-style: normal; color: var(--c); }
-.rider-marker .mk-av { width: 18px; height: 18px; border-radius: 999px; display: grid; place-items: center; font-size: 11px; object-fit: cover; }
-.rider-marker.me .mk-label { background: var(--c); color: #07090d; }
-.rider-marker.me .mk-label i { color: #07090d; }
-.rider-marker.sel .mk-arrow { transform-origin: center; filter: drop-shadow(0 0 12px var(--c)); }
-.rider-marker.sel { z-index: 5; }
-.rider-marker.st-stale, .rider-marker.st-offline, .rider-marker.st-paused, .rider-marker.st-stopped { opacity: .45; filter: grayscale(.7); }
-.rider-marker.off .mk-label { border-style: dashed; }
-
-.flag-marker {
-  font: 800 12px/1 Nunito, system-ui, sans-serif; color: #07090d;
-  background: var(--c); padding: 5px 9px; border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,.4);
+.gm-me::before {
+  content: ""; position: absolute; inset: -14px; border-radius: 50%;
+  background: rgba(26, 115, 232, .15); animation: gm-pulse 2.4s ease-out infinite;
 }
+.gm-me .beam {
+  display: none; position: absolute; left: 50%; top: 50%; width: 84px; height: 84px; margin: -42px;
+  border-radius: 50%; background: conic-gradient(from -28deg, rgba(26, 115, 232, .45) 0deg 56deg, transparent 56deg);
+  -webkit-mask: radial-gradient(circle, #000 18%, transparent 70%); mask: radial-gradient(circle, #000 18%, transparent 70%);
+  transition: transform .6s ease;
+}
+.gm-me.moving .beam { display: block; }
+.gm-me.stale .dot { background: #9aa0a6; }
+.gm-me.stale::before { display: none; }
+@keyframes gm-pulse { 0% { transform: scale(.6); opacity: 1; } 100% { transform: scale(1.4); opacity: 0; } }
 
-.maplibregl-ctrl-group { background: #0e131b !important; border: 1px solid #1c2533; }
-.maplibregl-ctrl-group button + button { border-top-color: #1c2533 !important; }
-.maplibregl-ctrl-icon { filter: invert(1); }
-.maplibregl-ctrl-attrib { background: rgba(7,9,13,.7) !important; color: #ffffff80; }
-.maplibregl-ctrl-attrib a { color: #ffffffa0 !important; }
+/* ---- other riders: round photo bubble with a name label (like Google location sharing) ---- */
+.gm-person { position: relative; width: 44px; height: 44px; cursor: pointer; }
+.gm-person .bubble {
+  position: absolute; inset: 0; border-radius: 50%; background: #fff; border: 3px solid var(--c);
+  box-shadow: 0 2px 6px rgba(60, 64, 67, .35); display: grid; place-items: center;
+}
+.gm-person .bubble img, .gm-person .bubble span {
+  width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: grid; place-items: center; font-size: 20px;
+}
+.gm-person .dir { position: absolute; inset: -11px; pointer-events: none; transition: transform .6s ease; }
+.gm-person .dir::before {
+  content: ""; position: absolute; left: 50%; top: 0; transform: translateX(-50%);
+  border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 9px solid var(--c);
+}
+.gm-person .name {
+  position: absolute; left: 50%; top: 48px; transform: translateX(-50%); white-space: nowrap;
+  background: #fff; color: #202124; font: 500 12px/1.2 Roboto, system-ui, sans-serif;
+  padding: 3px 8px; border-radius: 999px; box-shadow: 0 1px 3px rgba(60, 64, 67, .35);
+}
+.gm-person.sel { z-index: 5; }
+.gm-person.sel .bubble { box-shadow: 0 0 0 4px rgba(26, 115, 232, .35), 0 2px 6px rgba(60, 64, 67, .35); }
+.gm-person.st-stale .bubble, .gm-person.st-offline .bubble, .gm-person.st-paused .bubble, .gm-person.st-stopped .bubble {
+  filter: grayscale(1); opacity: .6;
+}
+.gm-person.st-stale .name::after, .gm-person.st-offline .name::after { content: " · old"; color: #80868b; }
+
+.maplibregl-ctrl-group { border-radius: 8px !important; box-shadow: 0 1px 4px rgba(60, 64, 67, .3) !important; }

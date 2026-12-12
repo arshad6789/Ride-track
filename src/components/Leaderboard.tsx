@@ -39,8 +39,8 @@ export default function Leaderboard({
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <span className="font-semibold truncate">{r.isMe ? `${r.name} (you)` : r.name}</span>
                   <StatusPill status={r.status} />
-                  {r.userId === guideId && <span className="text-[11px] font-semibold px-2 rounded-full bg-[#f5ff3d]/15 text-[#f5ff3d]">🧭 Guide</span>}
-                  {r.userId === followId && <span className="text-[11px] font-semibold px-2 rounded-full bg-[#f5ff3d]/15 text-[#f5ff3d]">Following</span>}
+                  {r.userId === guideId && <span className="text-[11px] font-semibold px-2 rounded-full bg-[#1a73e8]/15 text-[#1a73e8]">🧭 Guide</span>}
+                  {r.userId === followId && <span className="text-[11px] font-semibold px-2 rounded-full bg-[#1a73e8]/15 text-[#1a73e8]">Following</span>}
                   {r.offRoute && <span className="text-[11px] font-semibold px-2 rounded-full bg-volt/15 text-volt">Other road</span>}
                   {r.arrived && <span className="text-[11px] font-semibold px-2 rounded-full bg-neon/15 text-neon">Arrived</span>}
                 </div>

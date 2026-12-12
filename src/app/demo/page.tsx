@@ -25,7 +25,7 @@ const GUIDE = "demo-rahul";
 const RIDERS: [string, string, string, string, number, number][] = [
   [GUIDE, "Rahul", "🧭", "#ff4dd2", 1400, 12.5],
   ["demo-anu", "Anu", "🔥", "#2ec5ff", 900, 12.0],
-  [ME, "Arshad", "🏍️", "#39ff88", 250, 14.0],
+  [ME, "Arshad", "🏍️", "#1a73e8", 250, 14.0],
   ["demo-dev", "Dev", "⚡", "#ffb020", 60, 11.5],
 ];
 
@@ -213,7 +213,7 @@ export default function DemoPage() {
                 <Leaderboard riders={views} limitKmh={80} selectedId={null} onSelect={() => setMode("follow")} now={now} guideId={GUIDE} followId={null} />
               </div>
               <div className="p-3 pt-1">
-                <button onClick={() => setMode("follow")} className="w-full h-12 rounded-2xl bg-[#4f8ff7] text-white font-bold">
+                <button onClick={() => setMode("follow")} className="w-full h-12 rounded-2xl bg-[#1a73e8] text-[#fff] font-bold">
                   🧭 Follow Rahul (guide)
                 </button>
                 <p className="text-[11px] text-white/40 mt-2 text-center">

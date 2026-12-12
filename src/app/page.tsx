@@ -57,7 +57,7 @@ export default function Home() {
         </div>
         <button onClick={() => setEditing(true)} className="flex items-center gap-2" aria-label="Profile and settings">
           <span className="text-sm text-white/70">{profile.name || "Set profile"}</span>
-          <Avatar value={profile.avatar} color="#39ff88" />
+          <Avatar value={profile.avatar} color="#1a73e8" />
         </button>
       </header>
 

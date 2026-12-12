@@ -46,6 +46,8 @@ export interface StandingsInput {
   now: number;
   roadRemaining?: Record<string, number | undefined>; // routing-API distance to destination for off-route riders
   hints?: Record<string, number | undefined>;
+  /** Per-rider routes (riders who started somewhere else); falls back to `route`. */
+  routes?: Record<string, PreparedRoute | undefined>;
 }
 
 export function riderStatus(m: Member, loc: LocationRow | null | undefined, now: number): { status: RiderStatus; ageS: number | null } {
@@ -64,9 +66,10 @@ export function riderStatus(m: Member, loc: LocationRow | null | undefined, now:
  * real road distance to the destination from the routing API when available.
  */
 export function computeStandings(inp: StandingsInput): RiderView[] {
-  const { members, latest, route, dest, meId, now, roadRemaining = {}, hints = {} } = inp;
+  const { members, latest, route: tripRoute, dest, meId, now, roadRemaining = {}, hints = {}, routes = {} } = inp;
   const views: RiderView[] = members.map((m) => {
     const loc = latest[m.user_id] ?? null;
+    const route = routes[m.user_id] ?? tripRoute;
     const { status, ageS } = riderStatus(m, loc, now);
     const fresh = ageS !== null && ageS <= SPEED_FRESH_S;
     const lowConfidence = !!loc && (loc.accuracy_m ?? 999) > 20;

@@ -16,7 +16,7 @@ export default function ProfileEditor({ value, onChange }: { value: Profile; onC
       </Field>
       <Field label="Avatar">
         <div className="flex items-center gap-3 mb-2">
-          <Avatar value={value.avatar} color="#39ff88" size={52} />
+          <Avatar value={value.avatar} color="#1a73e8" size={52} />
           <label className="h-10 px-3 rounded-xl bg-white/5 border border-line text-xs font-hud grid place-items-center cursor-pointer">
             UPLOAD PHOTO
             <input

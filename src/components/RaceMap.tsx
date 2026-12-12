@@ -43,7 +43,8 @@ interface Props {
   navCam?: { lng: number; lat: number; bearing: number } | null;
 }
 
-const STYLE = process.env.NEXT_PUBLIC_MAP_STYLE_URL || "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
+const STYLE = process.env.NEXT_PUBLIC_MAP_STYLE_URL || "https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json";
+const DEST_PIN = `<svg width="30" height="42" viewBox="0 0 30 42" aria-hidden="true"><path d="M15 41C15 41 2 25 2 15A13 13 0 0 1 28 15C28 25 15 41 15 41Z" fill="#ea4335" stroke="#b31412" stroke-width="1.5"/><circle cx="15" cy="15" r="5" fill="#b31412"/></svg>`;
 const ANIM_MS = 1000;
 
 type MarkerState = {
@@ -57,11 +58,6 @@ type MarkerState = {
   r?: MapRider;
 };
 
-const BIKE_SVG = (color: string) => `
-<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">
-  <circle cx="20" cy="20" r="15" fill="${color}" fill-opacity="0.18" stroke="${color}" stroke-width="2"/>
-  <path d="M20 4 L28 26 L20 21 L12 26 Z" fill="${color}" stroke="#07090d" stroke-width="1.2" stroke-linejoin="round"/>
-</svg>`;
 
 function escapeHtml(s: string) {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -113,7 +109,7 @@ export default function RaceMap(p: Props) {
       let loaded = false;
       const fallback = () => {
         if (loaded || cancelled) return;
-        m.setStyle({ version: 8, sources: {}, layers: [{ id: "bg", type: "background", paint: { "background-color": "#0b1018" } }] });
+        m.setStyle({ version: 8, sources: {}, layers: [{ id: "bg", type: "background", paint: { "background-color": "#e8eaed" } }] });
       };
       const styleTimer = setTimeout(fallback, 8000);
       m.once("error", () => !loaded && fallback());
@@ -121,15 +117,17 @@ export default function RaceMap(p: Props) {
         loaded = true;
         clearTimeout(styleTimer);
         m.addSource("route", { type: "geojson", data: emptyFC() });
-        m.addLayer({ id: "route-glow", type: "line", source: "route", paint: { "line-color": "#2ec5ff", "line-width": 10, "line-opacity": 0.18, "line-blur": 4 }, layout: { "line-cap": "round", "line-join": "round" } });
-        m.addLayer({ id: "route-line", type: "line", source: "route", paint: { "line-color": "#2ec5ff", "line-width": 3, "line-opacity": 0.85 }, layout: { "line-cap": "round", "line-join": "round" } });
+        m.addLayer({ id: "route-casing", type: "line", source: "route", paint: { "line-color": "#1967d2", "line-width": 9 }, layout: { "line-cap": "round", "line-join": "round" } });
+        m.addLayer({ id: "route-line", type: "line", source: "route", paint: { "line-color": "#4285f4", "line-width": 6 }, layout: { "line-cap": "round", "line-join": "round" } });
         m.addSource("trails", { type: "geojson", data: emptyFC() });
         m.addLayer({ id: "trails", type: "line", source: "trails", paint: { "line-color": ["get", "color"], "line-width": 2.5, "line-opacity": 0.75 }, layout: { "line-cap": "round", "line-join": "round" } });
         m.addSource("follow", { type: "geojson", data: emptyFC() });
-        m.addLayer({ id: "follow-casing", type: "line", source: "follow", paint: { "line-color": "#1a4fb5", "line-width": 12 }, layout: { "line-cap": "round", "line-join": "round" } });
-        m.addLayer({ id: "follow-line", type: "line", source: "follow", paint: { "line-color": "#4f8ff7", "line-width": 8 }, layout: { "line-cap": "round", "line-join": "round" } });
-        new ml.Marker({ element: flagEl("Start", "#39ff88") }).setLngLat(p.start).addTo(m);
-        new ml.Marker({ element: flagEl("Destination", "#ff4dd2") }).setLngLat(p.dest).addTo(m);
+        m.addLayer({ id: "follow-casing", type: "line", source: "follow", paint: { "line-color": "#1967d2", "line-width": 11 }, layout: { "line-cap": "round", "line-join": "round" } });
+        m.addLayer({ id: "follow-line", type: "line", source: "follow", paint: { "line-color": "#4285f4", "line-width": 8 }, layout: { "line-cap": "round", "line-join": "round" } });
+        // Riders can start from different places, so only the shared destination gets a pin.
+        const pin = document.createElement("div");
+        pin.innerHTML = DEST_PIN;
+        new ml.Marker({ element: pin, anchor: "bottom" }).setLngLat(p.dest).addTo(m);
         ready.current = true;
         syncLayers();
         syncMarkers();
@@ -152,13 +150,6 @@ export default function RaceMap(p: Props) {
     return { type: "FeatureCollection", features: [] };
   }
 
-  function flagEl(text: string, color: string) {
-    const el = document.createElement("div");
-    el.className = "flag-marker";
-    el.style.setProperty("--c", color);
-    el.textContent = text;
-    return el;
-  }
 
   function syncLayers() {
     const m = map.current;
@@ -187,17 +178,20 @@ export default function RaceMap(p: Props) {
   }
 
   function renderMarker(s: MarkerState, r: MapRider, selected: boolean) {
-    const speed = r.speedKmh === null ? "—" : Math.round(r.speedKmh);
-    const avatar = isImageAvatar(r.avatar)
-      ? `<img src="${escapeHtml(r.avatar!)}" alt="" class="mk-av"/>`
-      : `<span class="mk-av">${escapeHtml(r.avatar || "🏍️")}</span>`;
     s.r = r;
+    // Direction only means something while moving: a parked phone reports a random heading.
+    const moving = r.speedKmh !== null && r.speedKmh >= 4 && r.status === "online";
     const rot = s.heading - (map.current?.getBearing() ?? 0);
-    s.el.className = `rider-marker st-${r.status}${r.isMe ? " me" : ""}${selected ? " sel" : ""}${r.offRoute ? " off" : ""}`;
     s.el.style.setProperty("--c", r.color);
-    s.el.innerHTML = `
-      <div class="mk-arrow" style="transform:rotate(${rot}deg)">${BIKE_SVG(r.color)}</div>
-      <div class="mk-label">${avatar}<b>${escapeHtml(r.isMe ? "You" : r.name)}</b><i>${speed}</i></div>`;
+    if (r.isMe) {
+      s.el.className = `gm-me${moving ? " moving" : ""}${r.status === "online" ? "" : " stale"}`;
+      s.el.innerHTML = `<div class="beam" style="transform:rotate(${rot}deg)"></div><div class="dot"></div>`;
+      return;
+    }
+    const avatar = isImageAvatar(r.avatar) ? `<img src="${escapeHtml(r.avatar!)}" alt=""/>` : `<span>${escapeHtml(r.avatar || "🏍️")}</span>`;
+    const speed = moving && r.speedKmh !== null ? ` · ${Math.round(r.speedKmh)} km/h` : "";
+    s.el.className = `gm-person st-${r.status}${selected ? " sel" : ""}`;
+    s.el.innerHTML = `<div class="bubble">${avatar}${moving ? `<i class="dir" style="transform:rotate(${rot}deg)"></i>` : ""}</div><div class="name">${escapeHtml(r.name)}${speed}</div>`;
   }
 
   function syncMarkers() {
@@ -216,13 +210,14 @@ export default function RaceMap(p: Props) {
           props.current.onSelect(r.id);
         });
         const marker = new ml.Marker({ element: el, anchor: "center" }).setLngLat(target).addTo(m);
-        s = { marker, el, cur: target, from: target, to: target, t0: 0, heading: r.heading ?? 0 };
+        s = { marker, el, cur: target, from: target, to: target, t0: 0, heading: r.speedKmh !== null && r.speedKmh >= 4 ? r.heading ?? 0 : 0 };
         markers.current.set(r.id, s);
       } else if (s.to[0] !== target[0] || s.to[1] !== target[1]) {
         // Heading: GPS course if given, otherwise derived from movement.
         const moved = haversine({ lng: s.to[0], lat: s.to[1] }, { lng: target[0], lat: target[1] });
-        if (r.heading !== null) s.heading = r.heading;
-        else if (moved > 8) s.heading = bearing({ lng: s.to[0], lat: s.to[1] }, { lng: target[0], lat: target[1] });
+        const moving = r.speedKmh !== null && r.speedKmh >= 4;
+        if (moving && r.heading !== null) s.heading = r.heading;
+        else if (moved > 25) s.heading = bearing({ lng: s.to[0], lat: s.to[1] }, { lng: target[0], lat: target[1] });
         s.from = s.cur;
         s.to = target;
         s.t0 = performance.now();

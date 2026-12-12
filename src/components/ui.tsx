@@ -48,7 +48,7 @@ export function Button({
     primary: "bg-neon text-bg shadow-neon",
     volt: "bg-volt text-bg shadow-volt",
     ghost: "bg-white/5 text-white border border-line",
-    danger: "bg-danger text-white",
+    danger: "bg-danger text-[#fff]",
   }[variant];
   return (
     <button

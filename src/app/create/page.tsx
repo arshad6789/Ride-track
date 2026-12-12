@@ -78,10 +78,11 @@ export default function CreateTrip() {
         <Field label="Trip name">
           <input className={inputCls} maxLength={80} value={name} onChange={(e) => setName(e.target.value)} placeholder="Sunday Munnar run" />
         </Field>
-        <Field label="From">
+        <Field label="Your starting point">
           <PlaceSearch value={from} onChange={setFrom} placeholder="Search start point" allowCurrent />
         </Field>
-        <Field label="To">
+        <p className="text-[12px] text-white/50 -mt-3">Friends can start from anywhere. The app plans each rider&apos;s own road to the destination.</p>
+        <Field label="Destination">
           <PlaceSearch value={to} onChange={setTo} placeholder="Search destination" />
         </Field>
         {preview && (
@@ -96,7 +97,7 @@ export default function CreateTrip() {
           </Card>
         )}
         <Field label={`Group speed warning: ${limit} km/h`}>
-          <input type="range" min={30} max={150} step={5} value={limit} onChange={(e) => setLimit(Number(e.target.value))} className="w-full accent-[#39ff88]" />
+          <input type="range" min={30} max={150} step={5} value={limit} onChange={(e) => setLimit(Number(e.target.value))} className="w-full accent-[#1a73e8]" />
           <p className="text-[11px] text-white/40 mt-1">Riders get a quiet visual notice above this speed. Always follow posted legal limits.</p>
         </Field>
         <Card className="p-4">

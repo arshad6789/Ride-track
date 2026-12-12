@@ -19,7 +19,7 @@ export default function SpeedHUD(p: Props) {
   const over = p.speedKmh !== null && p.speedKmh > p.limitKmh;
   const pct = p.speedKmh === null ? 0 : Math.min(1, p.speedKmh / Math.max(p.limitKmh * 1.5, 120));
   const arc = 251; // ≈ length of the semicircle path below
-  const color = over ? "#ffb020" : "#39ff88";
+  const color = over ? "#e37400" : "#1a73e8";
 
   if (p.compact) {
     return (
@@ -38,7 +38,7 @@ export default function SpeedHUD(p: Props) {
       <button onClick={p.onToggle} className="w-full" aria-label="Collapse speedometer">
         <div className="relative mx-auto w-[200px] h-[112px]">
           <svg viewBox="0 0 200 110" className="absolute inset-0">
-            <path d="M20 100 A80 80 0 0 1 180 100" stroke="#1c2533" strokeWidth="12" fill="none" strokeLinecap="round" />
+            <path d="M20 100 A80 80 0 0 1 180 100" stroke="#e8eaed" strokeWidth="12" fill="none" strokeLinecap="round" />
             <path
               d="M20 100 A80 80 0 0 1 180 100"
               stroke={color}

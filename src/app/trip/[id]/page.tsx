@@ -9,7 +9,7 @@ import { useGeoTracker } from "@/hooks/useGeoTracker";
 import { useFollowNav } from "@/hooks/useFollowNav";
 import { computeStandings, groupSpeed } from "@/lib/race";
 import { roadRoute } from "@/lib/routing";
-import { bearing, haversine, sliceRoute } from "@/lib/geo";
+import { bearing, haversine, prepareRoute, sliceRoute, type PreparedRoute } from "@/lib/geo";
 import { fmtNavDist, instruction } from "@/lib/nav";
 import { mpsToKmh } from "@/lib/speed";
 import { fmtAgo, fmtDuration, fmtKm } from "@/lib/format";
@@ -125,6 +125,13 @@ function TripScreen() {
     return out;
   }, [members, tracks, geo.fix, userId, id, trip?.status]);
 
+  // Riders who start somewhere else get their own road to the destination.
+  const routes = useMemo(() => {
+    const out: Record<string, PreparedRoute> = {};
+    for (const m of members) if (m.route_coords && m.route_coords.length > 1) out[m.user_id] = prepareRoute(m.route_coords);
+    return out;
+  }, [members]);
+
   const views = useMemo(() => {
     if (!trip) return [];
     const v = computeStandings({
@@ -136,10 +143,32 @@ function TripScreen() {
       now,
       roadRemaining,
       hints: hints.current,
+      routes,
     });
     v.forEach((r) => (hints.current[r.userId] = r.segIndex));
     return v;
-  }, [trip, members, latest, route, userId, now, roadRemaining]);
+  }, [trip, members, latest, route, userId, now, roadRemaining, routes]);
+
+  // First GPS fix away from the trip's start point: plan and save my own route to the destination.
+  const planned = useRef(false);
+  useEffect(() => {
+    const f = geo.fix;
+    if (!trip || !userId || !meMember || planned.current || trip.status === "ended" || !f || f.confidence === "none") return;
+    if (meMember.route_coords) return;
+    if (haversine(f, { lat: trip.start_lat, lng: trip.start_lng }) < 500) return;
+    planned.current = true;
+    roadRoute(f, { lat: trip.dest_lat, lng: trip.dest_lng }, true).then((r) => {
+      if (!r?.coordinates?.length) return void (planned.current = false);
+      supabase()
+        .from("trip_members")
+        .update({ start_lat: f.lat, start_lng: f.lng, route_coords: r.coordinates, route_distance_m: r.distanceM, route_duration_s: r.durationS })
+        .eq("trip_id", id)
+        .eq("user_id", userId)
+        .then(({ error }) => {
+          if (error) planned.current = false;
+        });
+    });
+  }, [geo.fix, trip, userId, meMember, id]);
 
   const group = useMemo(() => groupSpeed(views), [views]);
   const meView = views.find((v) => v.isMe) ?? null;
@@ -181,10 +210,11 @@ function TripScreen() {
 
   // Planned route: only the part still ahead of me.
   const myProgress = meView && !meView.offRoute ? meView.progressM : null;
+  const myRoute = (userId && routes[userId]) || route;
   const routeAhead = useMemo(() => {
-    if (!route) return null;
-    return myProgress ? sliceRoute(route, myProgress) : route.coords;
-  }, [route, myProgress === null ? null : Math.round(myProgress / 20)]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!myRoute) return null;
+    return myProgress ? sliceRoute(myRoute, myProgress) : myRoute.coords;
+  }, [myRoute, myProgress === null ? null : Math.round(myProgress / 20)]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---- Follow = live turn-by-turn navigation to a moving rider
   const target = follow && follow !== userId ? views.find((v) => v.userId === follow) ?? null : null;
@@ -381,7 +411,7 @@ function TripScreen() {
               {trip.guide_id && trip.guide_id !== userId && trip.status === "active" && (
                 <button
                   onClick={() => setFollow(trip.guide_id)}
-                  className="w-full hud-panel px-3 py-3 text-[15px] font-bold text-[#4f8ff7] border-[#4f8ff7]/50"
+                  className="w-full hud-panel px-3 py-3 text-[15px] font-bold text-[#1a73e8] border-[#1a73e8]/50"
                 >
                   🧭 Follow {members.find((m) => m.user_id === trip.guide_id)?.rider_name ?? "the guide"} (guide)
                 </button>
@@ -457,11 +487,16 @@ function TripScreen() {
                         <div>
                           <div className="text-white/50 text-xs">Route</div>
                           <div>{trip.start_label.split(",")[0]} → {trip.dest_label.split(",")[0]}</div>
-                          {routeMeta && (
+                          {meMember.route_distance_m ? (
+                            <div className="text-xs text-white/50">
+                              Your road from where you started: {fmtKm(meMember.route_distance_m)} · about {fmtDuration(meMember.route_duration_s ?? 0)}
+                            </div>
+                          ) : routeMeta ? (
                             <div className="text-xs text-white/50">
                               {fmtKm(routeMeta.distance_m)} by road · about {fmtDuration(routeMeta.duration_s)}
                             </div>
-                          )}
+                          ) : null}
+                          <div className="text-xs text-white/50">Everyone can start from a different place; each rider gets their own road to the destination.</div>
                           {trip.started_at && <div className="text-xs text-white/50">Started {fmtAgo(trip.started_at, now)}</div>}
                         </div>
                         <div>
@@ -495,7 +530,7 @@ function TripScreen() {
                                 defaultValue={trip.speed_limit_kmh}
                                 onPointerUp={(e) => setLimit(Number((e.target as HTMLInputElement).value))}
                                 onKeyUp={(e) => setLimit(Number((e.target as HTMLInputElement).value))}
-                                className="w-full accent-[#39ff88]"
+                                className="w-full accent-[#1a73e8]"
                               />
                             </label>
                             <div className="flex gap-2">
@@ -507,7 +542,7 @@ function TripScreen() {
                                   Start the trip
                                 </button>
                               ) : confirmEnd ? (
-                                <button onClick={endTrip} className="flex-1 h-11 rounded-2xl bg-danger font-bold text-[14px]">
+                                <button onClick={endTrip} className="flex-1 h-11 rounded-2xl bg-danger text-[#fff] font-bold text-[14px]">
                                   Tap again to end
                                 </button>
                               ) : (

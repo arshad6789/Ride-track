@@ -406,3 +406,12 @@ end $$;
 -- Trip guide: the rider who knows the route; others can follow them.
 alter table public.trips add column if not exists guide_id uuid references auth.users(id) on delete set null;
 grant update (guide_id) on public.trips to authenticated;
+
+-- Each rider can start somewhere different: their own road route to the destination.
+alter table public.trip_members
+  add column if not exists start_lat double precision check (start_lat between -90 and 90),
+  add column if not exists start_lng double precision check (start_lng between -180 and 180),
+  add column if not exists route_coords jsonb,
+  add column if not exists route_distance_m double precision,
+  add column if not exists route_duration_s double precision;
+grant update (start_lat, start_lng, route_coords, route_distance_m, route_duration_s) on public.trip_members to authenticated;

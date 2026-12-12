@@ -13,7 +13,7 @@ export function TurnIcon({ step, size = 48 }: { step: NavStep | null; size?: num
     return (
       <svg viewBox="0 0 48 48" style={s} aria-hidden="true">
         <path d="M24 44 C24 44 10 28 10 19 A14 14 0 0 1 38 19 C38 28 24 44 24 44 Z" fill="#fff" />
-        <circle cx="24" cy="19" r="5" fill="#1e8e3e" />
+        <circle cx="24" cy="19" r="5" fill="#0b8043" />
       </svg>
     );
   if (t === "roundabout" || t === "rotary")
@@ -51,14 +51,14 @@ export function TurnIcon({ step, size = 48 }: { step: NavStep | null; size?: num
 export function NavTop({ live, target, loading }: { live: NavLive | null; target: RiderView; loading: boolean }) {
   if (!live || !live.next) {
     return (
-      <div className="rounded-2xl bg-[#1e8e3e] px-4 py-3 shadow-lg text-white">
+      <div className="rounded-2xl bg-[#0b8043] px-4 py-3 shadow-lg text-[#fff]">
         <div className="text-[17px] font-bold">{loading ? "Finding the way to " : "Heading to "}{target.name}…</div>
       </div>
     );
   }
   return (
     <div className="rounded-2xl overflow-hidden shadow-lg">
-      <div className="bg-[#1e8e3e] px-4 py-3 flex items-center gap-3 text-white">
+      <div className="bg-[#0b8043] px-4 py-3 flex items-center gap-3 text-[#fff]">
         <TurnIcon step={live.next} size={52} />
         <div className="min-w-0">
           <div className="text-[26px] leading-tight font-extrabold">{fmtNavDist(live.distToNextM ?? 0)}</div>
@@ -66,7 +66,7 @@ export function NavTop({ live, target, loading }: { live: NavLive | null; target
         </div>
       </div>
       {live.then && (
-        <div className="bg-[#176f31] px-4 py-1.5 flex items-center gap-2 text-white text-[14px] font-semibold">
+        <div className="bg-[#0d652d] px-4 py-1.5 flex items-center gap-2 text-[#fff] text-[14px] font-semibold">
           Then <TurnIcon step={live.then} size={22} />
         </div>
       )}
@@ -98,18 +98,18 @@ export function NavBottom({
   const stale = target.status !== "online";
   const mins = live ? Math.max(1, Math.round(live.remainingS / 60)) : null;
   return (
-    <div className="bg-[#111822] border-t border-line rounded-t-3xl px-4 pt-3 pb-[max(14px,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(0,0,0,.45)]">
+    <div className="bg-[#fff] rounded-t-3xl px-4 pt-3 pb-[max(14px,env(safe-area-inset-bottom))] shadow-[0_-2px_10px_rgba(60,64,67,.25)]">
       <div className="mx-auto w-10 h-1 rounded-full bg-white/20 mb-3" />
       <div className="flex items-center gap-3">
-        <button onClick={onStop} className="w-12 h-12 rounded-full bg-white/10 grid place-items-center text-xl" aria-label="Stop following">
+        <button onClick={onStop} className="w-12 h-12 rounded-full bg-danger text-[#fff] grid place-items-center text-xl" aria-label="Stop following">
           ✕
         </button>
         <div className="flex-1 min-w-0 text-center">
           {caughtUp ? (
-            <div className="text-[20px] font-extrabold text-neon">You&apos;re with {target.name} 🎉</div>
+            <div className="text-[20px] font-extrabold text-volt">You&apos;re with {target.name} 🎉</div>
           ) : (
             <>
-              <div className="text-[22px] font-extrabold text-[#34c759] leading-tight">{mins !== null ? `${mins} min` : "—"}</div>
+              <div className="text-[22px] font-extrabold text-[#188038] leading-tight">{mins !== null ? `${mins} min` : "—"}</div>
               <div className="text-[13px] text-white/60">
                 {live ? fmtNavDist(live.remainingM) : "—"}
                 {live && ` · ${fmtClock(now + live.remainingS * 1000)}`}

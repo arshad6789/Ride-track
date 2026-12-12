@@ -1,25 +1,8 @@
-# RideTrack — ride together, never lose each other
+# RideTrack — live group motorcycle tracking
 
-A live companion app for group motorcycle trips. Everyone joins a trip with a 6-character code and sees the whole group moving on one map. Tap the friend who knows the way and the app gives you **Google-Maps-style turn-by-turn navigation to them while they move**.
+Five friends open the app, join the same trip with a 6-character code, and see each other move on a live dark "race" map. The app shows real road distances between riders, a leaderboard ranked by progress along the planned route, and a racing-style speedometer driven by GPS speed.
 
-**Live app:** https://ridetrack-ebon.vercel.app · **Try the demo (no sign-up, simulated riders):** https://ridetrack-ebon.vercel.app/demo
-
-| Follow a friend (live turn-by-turn) | Group view |
-|---|---|
-| ![Follow mode](docs/follow-mode.png) | ![Group view](docs/group-view.png) |
-
-## Features
-
-- **Trips:** create a trip with a start and destination (place search or drop a pin on the map), share a code or QR, and riders join in seconds without signing up.
-- **Live map:** every rider's position, direction and speed in real time (Supabase Realtime). The planned route shows only the part still ahead of you.
-- **Follow mode:** pick any rider, or the trip's 🧭 guide, and get live turn-by-turn directions to their *moving* position. This includes a next-turn card ("350 m · Turn right onto MC Road"), a blue route line that shrinks as you ride, a camera that turns with your heading, automatic re-routing, and voice prompts.
-- **Real distances:** straight-line (Haversine) and actual road distance (OSRM) between riders.
-- **Group view:** who's in front and how far behind each rider is along the route, with live / weak signal / offline status.
-- **Speedometer:** GPS speed with noise and spike filtering. It shows "unavailable" rather than a made-up number. Also average and max speed, a speed graph and a gentle speed reminder.
-- **Built for real roads:** an offline queue for patchy mobile data, last-seen positions when GPS drops, and the screen kept awake while riding.
-- **Trip summary:** distance, duration, average and max speed, arrival order and each rider's route.
-
-**Tech:** Next.js 14 · TypeScript · Tailwind CSS · Supabase (Postgres, Auth, Realtime, Row Level Security) · MapLibre GL · OSRM · Photon / Google Places · Vercel · PWA
+Everything on screen comes from real device GPS, real road routing and real database rows. Nothing is simulated.
 
 ---
 

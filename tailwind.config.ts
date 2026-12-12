@@ -5,21 +5,22 @@ export default {
   theme: {
     extend: {
       colors: {
-        bg: "#07090d",
-        panel: "#0e131b",
-        line: "#1c2533",
-        neon: "#39ff88",
-        volt: "#2ec5ff",
-        warn: "#ffb020",
-        danger: "#ff4d5e",
+        white: "#202124", // ink: existing text-white/bg-white/xx utilities become dark-on-light
+        bg: "#ffffff",
+        panel: "#ffffff",
+        line: "#e0e3e7",
+        neon: "#1a73e8", // Google blue
+        volt: "#188038", // Google green
+        warn: "#e37400",
+        danger: "#d93025",
       },
       fontFamily: {
-        hud: ["'Nunito'", "system-ui", "sans-serif"],
-        body: ["'Nunito'", "'Inter'", "system-ui", "sans-serif"],
+        hud: ["'Roboto'", "system-ui", "sans-serif"],
+        body: ["'Roboto'", "system-ui", "sans-serif"],
       },
       boxShadow: {
-        neon: "0 4px 14px rgba(57,255,136,.22)",
-        volt: "0 4px 14px rgba(46,197,255,.22)",
+        neon: "0 1px 3px rgba(60,64,67,.3), 0 4px 8px 3px rgba(60,64,67,.15)",
+        volt: "0 1px 3px rgba(60,64,67,.3), 0 4px 8px 3px rgba(60,64,67,.15)",
       },
     },
   },
