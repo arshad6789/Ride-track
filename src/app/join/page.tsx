@@ -6,6 +6,7 @@ import { ensureSession, errMsg, supabase } from "@/lib/supabase";
 import { loadProfile, saveProfile, type Profile } from "@/lib/profile";
 import { Button, Card, Field, inputCls } from "@/components/ui";
 import ProfileEditor from "@/components/ProfileEditor";
+import AndroidAppBanner from "@/components/AndroidAppBanner";
 
 function JoinForm() {
   const router = useRouter();
@@ -99,6 +100,8 @@ export default function JoinPage() {
     <main className="min-h-[100dvh] max-w-lg mx-auto px-4 pt-[max(16px,env(safe-area-inset-top))] pb-10">
       <Link href="/" className="text-sm text-white/50">← Back</Link>
       <h1 className="text-2xl font-extrabold mt-3 mb-5">Join a trip</h1>
+      <AndroidAppBanner />
+      <div className="h-4" />
       <Suspense>
         <JoinForm />
       </Suspense>

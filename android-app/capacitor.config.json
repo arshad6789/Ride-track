@@ -1,0 +1,16 @@
+{
+  "appId": "app.ridetrack.mobile",
+  "appName": "RideTrack",
+  "webDir": "www",
+  "server": {
+    "url": "https://ridetrack-ebon.vercel.app",
+    "androidScheme": "https",
+    "cleartext": false
+  },
+  "android": {
+    "useLegacyBridge": true
+  },
+  "plugins": {
+    "CapacitorHttp": { "enabled": true }
+  }
+}

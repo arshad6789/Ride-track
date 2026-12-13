@@ -4,6 +4,7 @@ import { supabase, errMsg } from "@/lib/supabase";
 import { SpeedTracker, mpsToKmh, type ProcessedFix } from "@/lib/speed";
 import { haversine } from "@/lib/geo";
 import type { LocationRow } from "@/lib/types";
+import { isNativeApp, watchNativeLocation } from "@/lib/native";
 
 export type PermissionState = "unknown" | "prompt" | "granted" | "denied" | "unsupported";
 export type GpsState = "idle" | "searching" | "ok" | "weak" | "lost";
@@ -200,6 +201,26 @@ export function useGeoTracker({ tripId, userId, watch, upload }: Options) {
       setGps("idle");
       return;
     }
+    // Android app: native watcher that keeps going in the background / with the screen off.
+    if (isNativeApp()) {
+      setGps("searching");
+      let stop: (() => void) | null = null;
+      let cancelled = false;
+      watchNativeLocation(onPosition, (code) => {
+        if (code === "denied") setPermission("denied");
+        setGps(code === "denied" ? "idle" : "lost");
+      })
+        .then((s) => (cancelled ? s() : (stop = s)))
+        .catch(() => setGps("lost"));
+      const lostTimer = setInterval(() => {
+        if (lastFixAt.current && Date.now() - lastFixAt.current > GPS_LOST_MS) setGps("lost");
+      }, 5000);
+      return () => {
+        cancelled = true;
+        stop?.();
+        clearInterval(lostTimer);
+      };
+    }
     if (typeof navigator === "undefined" || !("geolocation" in navigator)) {
       setPermission("unsupported");
       return;
@@ -251,7 +272,7 @@ export function useGeoTracker({ tripId, userId, watch, upload }: Options) {
       } else {
         if (hiddenAt.current) {
           const gap = (Date.now() - hiddenAt.current) / 1000;
-          if (gap > 30) setBackgroundGapS(Math.round(gap));
+          if (gap > 30 && !isNativeApp()) setBackgroundGapS(Math.round(gap)); // the Android app keeps tracking
         }
         hiddenAt.current = null;
         acquire();

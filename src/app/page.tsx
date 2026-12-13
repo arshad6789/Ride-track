@@ -7,6 +7,7 @@ import { fmtAgo } from "@/lib/format";
 import type { Trip } from "@/lib/types";
 import { Avatar, Button, Card } from "@/components/ui";
 import ProfileEditor from "@/components/ProfileEditor";
+import AndroidAppBanner from "@/components/AndroidAppBanner";
 
 type MyTrip = Trip & { riders: number; role: string };
 
@@ -71,6 +72,8 @@ export default function Home() {
           <span className="font-extrabold text-lg">Join a trip</span>
         </Link>
       </div>
+
+      <AndroidAppBanner />
 
       {error && (
         <Card className="p-4 mt-6 border-danger/50">
